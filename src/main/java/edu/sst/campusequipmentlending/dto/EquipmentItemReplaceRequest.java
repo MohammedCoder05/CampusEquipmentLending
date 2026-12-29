@@ -1,7 +1,9 @@
 package edu.sst.campusequipmentlending.dto;
 
+import edu.sst.campusequipmentlending.validation.TrimmedLength;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
@@ -9,17 +11,22 @@ import java.util.List;
 public class EquipmentItemReplaceRequest {
 
     @NotBlank(message = "name must not be blank")
-    @Size(max = 255, message = "name must be at most 255 characters")
+    @TrimmedLength(min = 2, max = 100, message = "name must be 2 to 100 characters after trimming")
     private String name;
 
     @NotBlank(message = "description must not be blank")
-    @Size(max = 1000, message = "description must be at most 1000 characters")
+    @TrimmedLength(min = 5, max = 1000, message = "description must be 5 to 1000 characters after trimming")
     private String description;
 
     @NotNull(message = "tags must not be null")
-    private List<String> tags;
+    @Size(max = 10, message = "tags must contain at most 10 items")
+    private List<
+            @NotBlank(message = "tag must not be blank")
+            @TrimmedLength(min = 1, max = 40, message = "each tag must be 1 to 40 characters after trimming")
+            String> tags;
 
     @NotNull(message = "ownerId must not be null")
+    @Positive(message = "ownerId must be a positive integer")
     private Long ownerId;
 
     public String getName() {

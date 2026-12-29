@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "Campus Equipment Lending - Lab 02",
-    "_postman_id": "d06a20f3-lab02-campus-equipment-lending",
-    "description": "Postman collection for Lab 02: LendingDeskProfile and EquipmentItem APIs.",
+    "name": "Campus Equipment Lending - Lab 03",
+    "_postman_id": "d06a20f3-lab03-campus-equipment-lending",
+    "description": "Postman collection for Lab 03: Validation, Pagination, Custom Exceptions, and Global Error Handling.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -27,12 +27,7 @@
           "name": "Create Profile (Media Lab Lending Desk)",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Media Lab Lending Desk\",\n  \"email\": \"media-desk@example.test\",\n  \"description\": \"Camera and audio equipment\",\n  \"tags\": [\"media\"]\n}"
@@ -45,13 +40,17 @@
           }
         },
         {
-          "name": "List All Profiles",
+          "name": "List Profiles (Paginated)",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/profiles",
+              "raw": "{{baseUrl}}/api/profiles?page=0&size=10",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "profiles"]
+              "path": ["api", "profiles"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
             }
           }
         },
@@ -67,18 +66,17 @@
           }
         },
         {
-          "name": "Search Profiles By Tag (Mixed Case)",
+          "name": "Search Profiles By Tag (Paginated)",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/profiles/search?tag=MeDiA",
+              "raw": "{{baseUrl}}/api/profiles/search?tag=MeDiA&page=0&size=10",
               "host": ["{{baseUrl}}"],
               "path": ["api", "profiles", "search"],
               "query": [
-                {
-                  "key": "tag",
-                  "value": "MeDiA"
-                }
+                { "key": "tag", "value": "MeDiA" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
               ]
             }
           }
@@ -87,12 +85,7 @@
           "name": "Replace Profile (PUT)",
           "request": {
             "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Media Lab Lending Desk\",\n  \"email\": \"media-desk@example.test\",\n  \"description\": \"Cameras, audio recorders, and lighting kits\",\n  \"tags\": [\"media\", \"camera\"]\n}"
@@ -105,19 +98,11 @@
           }
         },
         {
-          "name": "Patch Profile (Partial Update)",
+          "name": "Patch Profile (Empty No-Op)",
           "request": {
             "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"description\": \"Cameras, audio recorders, and studio lighting\"\n}"
-            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
             "url": {
               "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
               "host": ["{{baseUrl}}"],
@@ -126,55 +111,15 @@
           }
         },
         {
-          "name": "Error - Duplicate Email (409)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Duplicate Desk\",\n  \"email\": \"MEDIA-DESK@EXAMPLE.TEST\",\n  \"description\": \"Should conflict\",\n  \"tags\": [\"media\"]\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/profiles",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "profiles"]
-            }
-          }
-        },
-        {
-          "name": "Error - Explicit Null in PATCH (400)",
+          "name": "Patch Profile (Clear Tags with [])",
           "request": {
             "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": null\n}"
-            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"tags\": []\n}" },
             "url": {
               "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
               "host": ["{{baseUrl}}"],
               "path": ["api", "profiles", "{{profileId}}"]
-            }
-          }
-        },
-        {
-          "name": "Error - Missing Profile (404)",
-          "request": {
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/profiles/99999",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "profiles", "99999"]
             }
           }
         }
@@ -187,12 +132,7 @@
           "name": "Create Listing (Camera CAM-014)",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Camera CAM-014\",\n  \"description\": \"Mirrorless camera kit with battery and bag\",\n  \"tags\": [\"camera\"],\n  \"ownerId\": {{profileId}}\n}"
@@ -205,13 +145,17 @@
           }
         },
         {
-          "name": "List All Listings",
+          "name": "List Listings (Paginated)",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/listings",
+              "raw": "{{baseUrl}}/api/listings?page=0&size=10",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "listings"]
+              "path": ["api", "listings"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
             }
           }
         },
@@ -227,104 +171,170 @@
           }
         },
         {
-          "name": "Search Listings By Tag (Mixed Case)",
+          "name": "Search Listings By Tag (Paginated)",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/listings/search?tag=CaMeRa",
+              "raw": "{{baseUrl}}/api/listings/search?tag=camera&page=0&size=10",
               "host": ["{{baseUrl}}"],
               "path": ["api", "listings", "search"],
               "query": [
-                {
-                  "key": "tag",
-                  "value": "CaMeRa"
-                }
+                { "key": "tag", "value": "camera" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
               ]
             }
           }
         },
         {
-          "name": "Get Listings By Owner ID",
+          "name": "Get Listings By Owner ID (Paginated)",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/listings/by-owner/{{profileId}}",
+              "raw": "{{baseUrl}}/api/listings/by-owner/{{profileId}}?page=0&size=10",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "listings", "by-owner", "{{profileId}}"]
+              "path": ["api", "listings", "by-owner", "{{profileId}}"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
             }
           }
         },
         {
-          "name": "Replace Listing (PUT)",
+          "name": "Out-Of-Range Page",
           "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Camera CAM-014\",\n  \"description\": \"Mirrorless camera kit with 2 batteries and bag\",\n  \"tags\": [\"camera\", \"mirrorless\"],\n  \"ownerId\": {{profileId}}\n}"
-            },
+            "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/listings/{{listingId}}",
+              "raw": "{{baseUrl}}/api/listings?page=99&size=10",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "listings", "{{listingId}}"]
+              "path": ["api", "listings"],
+              "query": [
+                { "key": "page", "value": "99" },
+                { "key": "size", "value": "10" }
+              ]
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "Validation & Error Handling",
+      "item": [
         {
-          "name": "Patch Listing (Partial Update)",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Camera CAM-014 Kit\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/listings/{{listingId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "listings", "{{listingId}}"]
-            }
-          }
-        },
-        {
-          "name": "Error - Unknown Owner on Listing Create (404)",
+          "name": "400 - Invalid Body Validation",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Orphan Item\",\n  \"description\": \"No valid owner\",\n  \"tags\": [\"misc\"],\n  \"ownerId\": 99999\n}"
+              "raw": "{\n  \"name\": \" a \",\n  \"email\": \"bad-email\",\n  \"description\": \"1234\",\n  \"tags\": [\" \"]\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/listings",
+              "raw": "{{baseUrl}}/api/profiles",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "listings"]
+              "path": ["api", "profiles"]
             }
           }
         },
         {
-          "name": "Error - Unknown Owner on By-Owner Lookup (404)",
+          "name": "400 - Explicit Null in PATCH",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": null\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles", "{{profileId}}"]
+            }
+          }
+        },
+        {
+          "name": "400 - Invalid Path ID (0)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/0",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles", "0"]
+            }
+          }
+        },
+        {
+          "name": "400 - Invalid Paging (page=-1, size=101)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles?page=-1&size=101",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles"],
+              "query": [
+                { "key": "page", "value": "-1" },
+                { "key": "size", "value": "101" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "400 - Missing Tag Parameter",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/listings/search",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "listings", "search"]
+            }
+          }
+        },
+        {
+          "name": "400 - Malformed JSON",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{bad json" },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles"]
+            }
+          }
+        },
+        {
+          "name": "404 - Missing Profile",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles", "99999"]
+            }
+          }
+        },
+        {
+          "name": "404 - Unknown Owner on By-Owner Lookup",
           "request": {
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/listings/by-owner/99999",
               "host": ["{{baseUrl}}"],
               "path": ["api", "listings", "by-owner", "99999"]
+            }
+          }
+        },
+        {
+          "name": "409 - Duplicate Contact Email",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duplicate Desk\",\n  \"email\": \"MEDIA-DESK@EXAMPLE.TEST\",\n  \"description\": \"Duplicate email check\",\n  \"tags\": [\"media\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles"]
             }
           }
         }

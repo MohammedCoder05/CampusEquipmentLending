@@ -1,24 +1,30 @@
 package edu.sst.campusequipmentlending.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import edu.sst.campusequipmentlending.validation.TrimmedLength;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
 public class LendingDeskProfilePatchRequest {
 
-    @Size(max = 255, message = "name must be at most 255 characters")
+    @TrimmedLength(min = 2, max = 100, message = "name must be 2 to 100 characters after trimming")
     private String name;
 
     @Email(message = "email must be a valid email address")
-    @Size(max = 255, message = "email must be at most 255 characters")
+    @TrimmedLength(min = 1, max = 254, message = "email must be at most 254 characters")
     private String email;
 
-    @Size(max = 1000, message = "description must be at most 1000 characters")
+    @TrimmedLength(min = 5, max = 1000, message = "description must be 5 to 1000 characters after trimming")
     private String description;
 
-    private List<String> tags;
+    @Size(max = 10, message = "tags must contain at most 10 items")
+    private List<
+            @NotBlank(message = "tag must not be blank")
+            @TrimmedLength(min = 1, max = 40, message = "each tag must be 1 to 40 characters after trimming")
+            String> tags;
 
     @JsonIgnore
     private boolean nameProvided;
